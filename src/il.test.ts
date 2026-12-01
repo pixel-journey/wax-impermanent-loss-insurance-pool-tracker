@@ -3,6 +3,7 @@ import {
   IlInputError,
   POLICIES,
   PATHS,
+  comparePolicies,
   impermanentLossFraction,
   snapshot,
   terminalNets,
@@ -62,6 +63,19 @@ describe("snapshot", () => {
         policy: { ...POLICIES.uninsured, coverage: 1.2 },
       })
     ).toThrow(IlInputError);
+  });
+
+  it("comparePolicies ranks deductible above uninsured at 4x by 145", () => {
+    const row = comparePolicies({
+      ...entry,
+      priceNow: 4,
+      a: POLICIES.deductible,
+      b: POLICIES.uninsured,
+    });
+    expect(row.aBetterVsHold).toBe(true);
+    expect(row.netDelta).toBeCloseTo(145, 8);
+    expect(row.a.netVsHoldQuote).toBeLessThan(0);
+    expect(row.b.netVsHoldQuote).toBeLessThan(0);
   });
 });
 
