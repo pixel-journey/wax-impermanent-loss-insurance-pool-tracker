@@ -115,6 +115,38 @@ export function snapshot(args: {
   };
 }
 
+/**
+ * Same entry and price under two paper policies.
+ * netDelta is a.netVsHoldQuote - b.netVsHoldQuote. Not a trade recommendation.
+ */
+export function comparePolicies(args: {
+  entryValueQuote: number;
+  entryPrice: number;
+  priceNow: number;
+  a: InsurancePolicy;
+  b: InsurancePolicy;
+}): {
+  a: Snapshot;
+  b: Snapshot;
+  netDelta: number;
+  aBetterVsHold: boolean;
+} {
+  const a = snapshot({
+    entryValueQuote: args.entryValueQuote,
+    entryPrice: args.entryPrice,
+    priceNow: args.priceNow,
+    policy: args.a,
+  });
+  const b = snapshot({
+    entryValueQuote: args.entryValueQuote,
+    entryPrice: args.entryPrice,
+    priceNow: args.priceNow,
+    policy: args.b,
+  });
+  const netDelta = a.netVsHoldQuote - b.netVsHoldQuote;
+  return { a, b, netDelta, aBetterVsHold: netDelta > 0 };
+}
+
 export type PriceTick = { label: string; price: number };
 
 export function trackSeries(args: {
